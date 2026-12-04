@@ -72,7 +72,7 @@ Edit the `NGSPICE = ...` line at the top of `run_ring.py` to point at your `ngsp
 - Analysis: Time Domain (Transient) with a small maximum step size (1–10 ps) so the edges are resolved.
 - Wp/Wn and C_L swept with a Parametric Sweep using global `{Wp}` and `{CL}` parameters. Temperature swept with the *Temperature (Sweep)* option, never combined with another sweep in one run.
 
-![Inverter schematic in OrCAD Capture](pspice/inverter_schematic.png)
+![Inverter schematic in OrCAD Capture](pspice/cmos_schematic.png)
 
 ### 4.2 Measurement definitions
 Naming follows the **output** edge:
@@ -167,6 +167,8 @@ versus 291 ps measured (the estimate is 17% low). It is low because the current 
 - **Startup:** `.ic v(n1)=0` with `uic`, so the loop starts away from its metastable midpoint.
 - Simulation: 100 ns, 5 ps maximum step.
 
+![Ring oscillator schematic](plots/ring_schematic.png)
+
 ### 5.2 How oscillation works
 Each inverter provides 180° of inversion and the loop has an odd number of them, so the loop is inverting overall. The stage delays supply the rest of the phase. An edge must go around the loop twice per period (once for the rising and once for the falling transition):
 
@@ -184,7 +186,7 @@ A run counts as oscillating only if the swing exceeds 50% of VDD and at least 7 
 
 ### 5.4 Baseline waveform
 
-![baseline waveform](baseline_waveform.png)
+![baseline waveform](plots/baseline_waveform.png)
 
 Full swing (0.003 to 0.997 V), symmetric edges (Tr = Tf = 436 ps) and 50.00% duty cycle.
 
@@ -199,7 +201,7 @@ Full swing (0.003 to 0.997 V), symmetric edges (Tr = Tf = 436 ps) and 50.00% dut
 
 $T \propto 1/V_{DD}$ exactly, and $P \propto V_{DD}^3$ (P / VDD³ = 24.0 µW at all four points). With VTO = 0, no channel-length modulation and no internal capacitance, the circuit has no voltage scale of its own: currents scale as V², charge as V, so time scales as 1/V. Real silicon has a threshold voltage that breaks this scaling.
 
-![frequency vs VDD](f_vs_vdd.png)
+![frequency vs VDD](plots/f_vs_vdd.png)
 
 ### 5.6 Temperature sweep (VDD = 1 V, C_L = 10 fF)
 
@@ -217,8 +219,7 @@ $T \propto 1/V_{DD}$ exactly, and $P \propto V_{DD}^3$ (P / VDD³ = 24.0 µW at 
 - Effective exponent: the ring *period* follows roughly $T^{0.8\text{–}0.9}$, while the *edge times* follow about $T^{1.2\text{–}1.3}$, both below the ideal 1.5 for mobility alone. **Likely cause (hypothesis, not verified in the simulator source):** the Level-1 model also shifts the threshold voltage with temperature, which partly cancels the mobility change. 
 - Short-circuit current: the measured average current divided by $N\,C\,V\,f$ is 1.06 at −47 °C, 1.13 at 27 °C and 1.24 at 85 °C. The extra current beyond the ideal charge/discharge current grows as the edges slow down, since both transistors conduct longer during each transition.
 
-![frequency vs temperature](f_vs_temp.png)
-
+![frequency vs temperature](plots/f_vs_temp.png)
 ### 5.7 Load sweep (VDD = 1 V, 27 °C)
 
 | C_L (fF) | f (MHz) | T (ns) | T / C_L (ps/fF) | Power (µW) |
@@ -236,7 +237,7 @@ Equivalent drive resistance:
 
 $$t_p = 23.44\ \tfrac{\text{ps}}{\text{fF}}\,C_L\ \Rightarrow\ R_{eq}\approx\frac{23.44\ \text{ps/fF}}{0.69}\approx 34\ \text{k}\Omega$$
 
-![frequency vs 1/CL](f_vs_invCL.png)
+![frequency vs 1/CL](plots/f_vs_invCL.png)
 
 ### 5.8 Number of stages (VDD = 1 V, C_L = 10 fF)
 
@@ -250,7 +251,7 @@ $$t_p = 23.44\ \tfrac{\text{ps}}{\text{fF}}\,C_L\ \Rightarrow\ R_{eq}\approx\fra
 - $f\propto 1/N$ holds for N = 5 and 7 (stage delay 234.4 vs 234.6 ps). The 3-stage ring is 3% faster per stage; it does not reach the rails (swing 0.07 to 0.93 V), so each stage switches over a smaller voltage range.
 - The 4-stage ring does not oscillate, as expected for an even number of inverters.
 
-![frequency vs stages](f_vs_stages.png)
+![frequency vs stages](plots/f_vs_stages.png)
 
 ### 5.9 Ring vs. single inverter
 At the same conditions the ring's stage delay (234 ps) is about 1.5 times the single inverter's (155 ps). In the ring each stage is driven by the previous stage's own 436 ps output edge rather than a sharp 0.1 ns ramp, and a slower input edge delays the output crossing. The ring figure is the more realistic delay for a gate in a chain.
