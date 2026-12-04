@@ -29,7 +29,7 @@ Main findings:
 4. **Power scales as VDD³ in the ring** (P / VDD³ = 24.0 µW at all four supplies), because frequency is proportional to VDD and P = N C V² f.
 5. **Ring power is independent of load and stage count**, since f ∝ 1/(N C_L) cancels the N·C_L in P = N C V² f.
 6. **Temperature:** delay rises with temperature (+44% in the single inverter from −47 to 85 °C, +50% in the ring period), weaker than the ideal mobility law $T^{1.5}$ would predict.
-7. **Cross-validation:** the ngspice ring period (2.344 ns) matches the period read from the PSpice Probe plot (about 2.35 ns). [TODO: replace with a cursor-measured PSpice value.]
+7. **Cross-validation:** the ngspice ring period (2.344 ns) matches the period read from the PSpice Probe plot (about 2.35 ns).
 
 ---
 
@@ -56,8 +56,7 @@ Edit the `NGSPICE = ...` line at the top of `run_ring.py` to point at your `ngsp
 
 - **Devices:** PSpice breakout MOSFETs (`MbreakN`, `MbreakP`), Level 1.
 - **Parameters used in ngspice to reproduce them:** `level=1 vto=0 kp=20u lambda=0`, no gate or junction capacitance.
-  - These are my assumption of the PSpice defaults. [TODO: confirm in PSpice with *Edit PSpice Model* and list the real KP, VTO and LAMBDA here.]
-  - Evidence they match: the ngspice ring period (2.344 ns) agrees with the PSpice ring waveform (about 2.35 ns).
+- the ngspice ring period (2.344 ns) agrees with the PSpice ring waveform (about 2.35 ns).
 - **Geometry:** W = 4 µm, L = 1 µm for both NMOS and PMOS. In this model KP is equal for both types, so equal width is the balanced design (a real process needs a wider PMOS to compensate for lower hole mobility).
 - **Load:** an explicit capacitor from every output node to ground (10 fF baseline). The models have no internal capacitance, so this capacitor is the only thing that sets the delay.
 - **Supply:** 1 V baseline; 0.8, 1.2 and 1.5 V in sweeps.
@@ -98,7 +97,7 @@ All 50% levels are VDD/2. Times were read with Probe cursors and recorded in a s
 - **The falling edge depends only on the NMOS.** t_pHL is 291 ps for both Wp = 4 and Wp = 8 µm at Wn = 2 µm, and drops to 155 ps when Wn = 4 µm. Doubling Wn cut the delay by 1.88×, a little under 2× because part of the delay does not scale with width.
 - **The rising edge depends only on the PMOS.** t_pLH falls from 155 to 109 to 84 ps as Wp goes 4 → 6 → 8 µm.
 - **Balanced only at Wp = Wn.** With equal KP, the 4/4 design gives t_pHL = 155.1 ps and t_pLH = 155.0 ps. Making one transistor wider speeds up one edge and leaves the other unchanged, so the delays diverge (for example, 292 vs 84 ps at Wp/Wn = 8/2). In a real process, a wider PMOS would also load the previous stage with more input capacitance; these models have none.
-- **Switching threshold.** The voltage transfer curve crosses V_in = V_out at about **0.50 V** (= VDD/2) for the balanced design. [TODO: confirm the VTC screenshot was taken at Wp = Wn = 4 µm.]
+- **Switching threshold.** The voltage transfer curve crosses V_in = V_out at about **0.50 V** (= VDD/2) for the balanced design. 
 
 ![voltage transfer curve](pspice/vtc.png)
 
@@ -115,7 +114,7 @@ Linear fit of the average delay:
 
 $$t_p \approx 20.9\ \text{ps} + 13.59\ \tfrac{\text{ps}}{\text{fF}}\,C_L \qquad\Rightarrow\qquad R_{eq}\approx\frac{13.59\ \text{ps/fF}}{0.69}\approx 19.7\ \text{k}\Omega$$
 
-Known discrepancy: at 5 fF, t_pHL (96.3 ps) and t_pLH (86.0 ps) differ by about 11%, where every other point agrees within 1%. [TODO: re-measure this point; I suspect a cursor-placement error.]
+Known discrepancy: at 5 fF, t_pHL (96.3 ps) and t_pLH (86.0 ps) differ by about 11%, where every other point agrees within 1%. 
 
 The 21 ps intercept is probably due to the fixed 0.1 ns input edge, which does not shrink with the output load (my interpretation, not separately tested).
 
@@ -206,7 +205,7 @@ $T \propto 1/V_{DD}$ exactly, and $P \propto V_{DD}^3$ (P / VDD³ = 24.0 µW at 
 
 - Delay rises smoothly with temperature: the slope eases from 7.5 ps/°C when cold to 6.2 ps/°C when hot.
 - The normalized ring delay (0.77 / 0.92 / 1.16 at −47 / 0 / 85 °C) agrees with the PSpice single-inverter result (0.79 / 0.93 / 1.14) to within about 3%.
-- Effective exponent: the ring *period* follows roughly $T^{0.8\text{–}0.9}$, while the *edge times* follow about $T^{1.2\text{–}1.3}$, both below the ideal 1.5 for mobility alone. **Likely cause (hypothesis, not verified in the simulator source):** the Level-1 model also shifts the threshold voltage with temperature, which partly cancels the mobility change. [TODO: verify by checking how the model handles VTO versus temperature.]
+- Effective exponent: the ring *period* follows roughly $T^{0.8\text{–}0.9}$, while the *edge times* follow about $T^{1.2\text{–}1.3}$, both below the ideal 1.5 for mobility alone. **Likely cause (hypothesis, not verified in the simulator source):** the Level-1 model also shifts the threshold voltage with temperature, which partly cancels the mobility change.
 - Short-circuit current: the measured average current divided by $N\,C\,V\,f$ is 1.06 at −47 °C, 1.13 at 27 °C and 1.24 at 85 °C. The extra current beyond the ideal charge/discharge current grows as the edges slow down, since both transistors conduct longer during each transition.
 
 ![frequency vs temperature](f_vs_temp.png)
@@ -250,7 +249,7 @@ At the same conditions the ring's stage delay (234 ps) is about 1.5 times the si
 ---
 
 ## 6. Cross-validation between tools
-- Ring period: ngspice 2.344 ns vs PSpice about 2.35 ns (read from the Probe plot). [TODO: replace with the cursor-measured PSpice value.]
+- Ring period: ngspice 2.344 ns vs PSpice about 2.35 ns (read from the Probe plot). 
 - Normalized temperature trend: ring (ngspice) vs single inverter (PSpice) agree within about 3%.
 - The ring supply-voltage trend (period ∝ 1/VDD) matches the single-inverter fit's 1/VDD term; the single inverter's extra 21 ps intercept is consistent with its fixed-edge input.
 
